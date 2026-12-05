@@ -131,6 +131,48 @@
     }
 }
 
+/*
+ * Initial states for animated elements. The "motion" class is set by an inline script in <head>
+ * (only without prefers-reduced-motion) and removed by motion.js once GSAP owns the elements —
+ * or after 3 s if the script never loads, so content can never stay hidden.
+ */
+.motion [data-reveal='fade-up'],
+.motion [data-reveal='clip'],
+.motion [data-hero-fade] {
+    visibility: hidden;
+}
+
+.motion [data-hero-line] {
+    transform: translateY(110%);
+}
+
+[data-hero-line] {
+    display: block;
+}
+
+.line-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em; /* keeps descenders (g, p) inside the mask */
+}
+
+/* Bandeau défilant : marquee infini et lent */
+.marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 60s linear infinite;
+}
+
+.marquee:hover {
+    animation-play-state: paused;
+}
+
+@keyframes marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
 @keyframes live-pulse {
     0% {
         transform: scale(1);

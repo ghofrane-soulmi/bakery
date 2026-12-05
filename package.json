@@ -15,7 +15,9 @@
         "vite": "^7.0.7"
     },
     "dependencies": {
+        "gsap": "^3.12.5",
         "laravel-echo": "^2.6.3",
+        "lenis": "^1.1.18",
         "pusher-js": "^8.6.0"
     }
 }
