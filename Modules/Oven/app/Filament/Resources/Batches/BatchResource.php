@@ -65,7 +65,8 @@ class BatchResource extends Resource
     {
         return $schema->components([
             Section::make('Nouvelle fournée')
-                ->columns(3)
+                ->columnSpanFull()
+                ->columns(['default' => 1, 'md' => 3])
                 ->schema([
                     Select::make('product_id')
                         ->label('Produit')

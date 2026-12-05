@@ -1,0 +1,11 @@
+/*
+ * Back-office theme: Filament's default look, compiled with Tailwind so that the
+ * custom pages of the modules (e.g. "Mode four") can use utility classes.
+ * Brand colours stay in AdminPanelProvider; a fully custom theme can replace this file later.
+ */
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../Modules/*/app/Filament/**/*';
+@source '../../../../Modules/*/resources/views/filament/**/*';
