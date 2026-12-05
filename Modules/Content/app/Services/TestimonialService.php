@@ -13,7 +13,12 @@ class TestimonialService
     /** @return Collection<int, Testimonial> */
     public function listPublished(): Collection
     {
-        return Cache::remember(self::CACHE_KEY, now()->addDay(), fn () => Testimonial::query()->published()->get());
+        return Testimonial::hydrate(Cache::remember(self::CACHE_KEY, now()->addDay(), fn () => Testimonial::query()
+            ->published()
+            ->toBase()
+            ->get()
+            ->map(fn ($row) => (array) $row)
+            ->all()));
     }
 
     public function flushCache(): void

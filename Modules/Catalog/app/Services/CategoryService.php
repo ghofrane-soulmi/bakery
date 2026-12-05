@@ -14,11 +14,15 @@ class CategoryService
     /** @return Collection<int, Category> */
     public function listCategories(): Collection
     {
-        return Cache::remember(self::CACHE_KEY, now()->addDay(), fn () => Category::query()
+        // Plain attributes are cached (models can't be unserialized from the cache), then rehydrated.
+        return Category::hydrate(Cache::remember(self::CACHE_KEY, now()->addDay(), fn () => Category::query()
             ->active()
             ->ordered()
             ->withCount(['products' => fn ($q) => $q->active()])
-            ->get());
+            ->toBase()
+            ->get()
+            ->map(fn ($row) => (array) $row)
+            ->all()));
     }
 
     public function getCategory(int $id): Category

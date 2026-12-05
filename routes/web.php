@@ -1,5 +1,3 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-Route::view('/', 'home')->name('home');
+// Public routes live in each module (Modules/*/routes/web.php).

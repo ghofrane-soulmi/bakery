@@ -48,7 +48,7 @@ function hero() {
 
         const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
         if (media) tl.fromTo(media, { scale: 1.15 }, { scale: 1, duration: 2.5 }, 0);
-        tl.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 1.4, stagger: 0.12 }, 0.2);
+        tl.fromTo(lines, { y: 0, yPercent: 110 }, { y: 0, yPercent: 0, duration: 1.4, stagger: 0.12 }, 0.2);
         tl.fromTo(fades, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.2, ease: 'power2.out', stagger: 0.1 }, 0.7);
 
         if (media) {

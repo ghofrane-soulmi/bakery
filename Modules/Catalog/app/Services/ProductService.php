@@ -38,12 +38,21 @@ class ProductService
      */
     public function getFeaturedProducts(int $limit = 8): Collection
     {
-        return Cache::remember(self::FEATURED_CACHE_KEY, now()->addHour(), fn () => Product::query()
+        // Only the selection is cached: stock must always be read live.
+        $ids = Cache::remember(self::FEATURED_CACHE_KEY, now()->addHour(), fn () => Product::query()
             ->active()
             ->featured()
-            ->with(['category', 'media'])
             ->limit($limit)
-            ->get());
+            ->pluck('id')
+            ->all());
+
+        return Product::query()
+            ->active()
+            ->whereKey($ids)
+            ->with(['category', 'media'])
+            ->get()
+            ->sortBy(fn (Product $p) => array_search($p->id, $ids, true))
+            ->values();
     }
 
     /**

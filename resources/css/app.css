@@ -123,6 +123,91 @@
         animation-delay: 1.3s;
     }
 
+    .nav-link {
+        @apply relative py-1 transition-colors hover:text-caramel;
+    }
+
+    .nav-link::after {
+        content: '';
+        @apply absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-current transition-transform duration-500;
+    }
+
+    .nav-link:hover::after,
+    .nav-link--active::after {
+        @apply scale-x-100;
+    }
+
+    .filter-chip {
+        @apply rounded-full border border-roast/15 px-4 py-2 text-sm text-roast transition-colors duration-300 hover:border-caramel hover:text-caramel-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel;
+    }
+
+    .filter-chip--active {
+        @apply border-roast bg-roast text-cream hover:border-roast hover:text-cream;
+    }
+
+    .prose-bakery {
+        @apply max-w-2xl space-y-5 leading-relaxed text-roast-soft;
+    }
+
+    .prose-bakery h2 {
+        @apply pt-6 font-serif text-h3 text-roast;
+    }
+
+    .field {
+        @apply mt-2 block w-full rounded-xl border border-roast/15 bg-white/70 px-4 py-3 text-roast placeholder:text-roast-soft/60 focus:border-caramel focus:outline-none focus:ring-2 focus:ring-caramel/30;
+    }
+
+    /*
+     * Art-directed placeholders until real photography is uploaded (warm light, flour, crust).
+     * Each is a layered gradient so the page keeps its mood without any image request.
+     */
+    .hero-visual {
+        background:
+            radial-gradient(60% 50% at 70% 35%, rgb(217 98 43 / 0.55), transparent 70%),
+            radial-gradient(45% 40% at 25% 70%, rgb(200 137 59 / 0.6), transparent 70%),
+            radial-gradient(30% 30% at 85% 80%, rgb(158 102 36 / 0.7), transparent 70%),
+            radial-gradient(80% 60% at 50% 110%, rgb(43 29 20 / 1), transparent 70%),
+            linear-gradient(160deg, #6b4428 0%, #3a2618 55%, #2b1d14 100%);
+    }
+
+    .story-visual {
+        background:
+            radial-gradient(50% 40% at 35% 30%, rgb(251 246 238 / 0.65), transparent 70%),
+            radial-gradient(60% 50% at 70% 75%, rgb(200 137 59 / 0.55), transparent 70%),
+            linear-gradient(200deg, #e8d5b9 0%, #c8a27a 60%, #9e6624 100%);
+    }
+
+    .category-tile {
+        background-color: var(--color-roast);
+        transform-style: preserve-3d;
+    }
+
+    .category-tile::before {
+        content: '';
+        @apply absolute inset-0 -z-10 transition-transform duration-[1200ms];
+        transition-timing-function: var(--ease-cinematic);
+    }
+
+    .category-tile:hover::before {
+        transform: scale(1.06);
+    }
+
+    .category-tile--0::before {
+        background: radial-gradient(70% 60% at 70% 20%, #c8893b, transparent 70%), linear-gradient(150deg, #7a4e2a, #2b1d14);
+    }
+
+    .category-tile--1::before {
+        background: radial-gradient(70% 60% at 30% 25%, #e0a458, transparent 70%), linear-gradient(150deg, #9e6624, #3a2618);
+    }
+
+    .category-tile--2::before {
+        background: radial-gradient(70% 60% at 75% 30%, #d9622b, transparent 70%), linear-gradient(150deg, #8a3f22, #2b1d14);
+    }
+
+    .category-tile--3::before {
+        background: radial-gradient(70% 60% at 25% 30%, #e8c9a0, transparent 70%), linear-gradient(150deg, #b5835a, #4a3022);
+    }
+
     .product-placeholder {
         background:
             radial-gradient(circle at 30% 25%, rgb(200 137 59 / 0.35), transparent 55%),

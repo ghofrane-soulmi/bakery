@@ -80,6 +80,15 @@ document.addEventListener('alpine:init', () => {
 
     Alpine.store('live', { polling: false });
 
+    /** Latest available quantity per product hashid, fed by StockUpdated events. */
+    Alpine.store('stock', {});
+
+    Alpine.data('availability', (productId, initial) => ({
+        get quantity() {
+            return Alpine.store('stock')[productId] ?? initial;
+        },
+    }));
+
     Alpine.store('notify', {
         watched: readStorage(),
 
@@ -218,4 +227,8 @@ document.addEventListener('alpine:init', () => {
 
     watchConnection(Alpine.store('live'));
     listenForReadyBatches(Alpine.store('notify'));
+
+    window.Echo?.channel('oven').listen('.stock.updated', ({ product }) => {
+        Alpine.store('stock')[product.id] = product.available_quantity;
+    });
 });
