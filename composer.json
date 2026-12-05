@@ -55,6 +55,7 @@
         "psr-4": {
             "Tests\\": "tests/",
             "Modules\\Catalog\\Tests\\": "Modules/Catalog/tests/",
+            "Modules\\Content\\Tests\\": "Modules/Content/tests/",
             "Modules\\Oven\\Tests\\": "Modules/Oven/tests/",
             "Modules\\User\\Tests\\": "Modules/User/tests/"
         }

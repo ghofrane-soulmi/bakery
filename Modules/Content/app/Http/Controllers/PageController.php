@@ -53,6 +53,15 @@ class PageController extends Controller
         return view('content::pages.legal-notice', ['contact' => $this->settings->get('contact', [])]);
     }
 
+    public function handleShowContact(): View
+    {
+        return view('content::pages.contact', [
+            'contact' => $this->settings->get('contact', []),
+            'socials' => $this->settings->get('socials', []),
+            'week' => $this->hours->getWeek(),
+        ]);
+    }
+
     /** @return array<int, array{q: string, a: string}> */
     private function faq(): array
     {
