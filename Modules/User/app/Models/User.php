@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 use Modules\User\Database\Factories\UserFactory;
 use Modules\User\Enums\UserRole;
 
@@ -18,7 +19,7 @@ use Modules\User\Enums\UserRole;
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasHashid, Notifiable;
+    use HasApiTokens, HasFactory, HasHashid, Notifiable;
 
     protected function casts(): array
     {
