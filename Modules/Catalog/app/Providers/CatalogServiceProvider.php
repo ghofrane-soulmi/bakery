@@ -3,6 +3,9 @@
 namespace Modules\Catalog\Providers;
 
 use Illuminate\Support\Facades\Gate;
+use Livewire\Livewire;
+use Modules\Catalog\Livewire\ProductAvailability;
+use Modules\Catalog\Livewire\ProductCatalog;
 use Modules\Catalog\Models\Category;
 use Modules\Catalog\Models\Product;
 use Modules\Catalog\Policies\CategoryPolicy;
@@ -23,5 +26,8 @@ class CatalogServiceProvider extends ModuleServiceProvider
 
         Gate::policy(Product::class, ProductPolicy::class);
         Gate::policy(Category::class, CategoryPolicy::class);
+
+        Livewire::component('catalog.product-catalog', ProductCatalog::class);
+        Livewire::component('catalog.product-availability', ProductAvailability::class);
     }
 }
