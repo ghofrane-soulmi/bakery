@@ -1,0 +1,11 @@
+{
+    "name": "Oven",
+    "alias": "oven",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Oven\\Providers\\OvenServiceProvider"
+    ],
+    "files": []
+}

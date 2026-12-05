@@ -1,0 +1,11 @@
+{
+    "name": "CakeRequest",
+    "alias": "cake-request",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\CakeRequest\\Providers\\CakeRequestServiceProvider"
+    ],
+    "files": []
+}

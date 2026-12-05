@@ -1,0 +1,9 @@
+{
+    "Catalog": true,
+    "Oven": true,
+    "Order": true,
+    "Customer": true,
+    "CakeRequest": true,
+    "Content": true,
+    "User": true
+}
