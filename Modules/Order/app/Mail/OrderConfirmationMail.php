@@ -9,6 +9,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\URL;
+use Modules\Content\Services\SettingService;
 use Modules\Order\Models\Order;
 
 class OrderConfirmationMail extends Mailable implements ShouldQueue
@@ -31,6 +32,7 @@ class OrderConfirmationMail extends Mailable implements ShouldQueue
             with: [
                 'order' => $this->order,
                 'url' => URL::signedRoute('order.orders.confirmation', $this->order),
+                'contact' => app(SettingService::class)->get('contact', []),
             ],
         );
     }
