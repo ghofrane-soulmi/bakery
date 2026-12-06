@@ -48,7 +48,7 @@
             <nav aria-label="Navigation principale" class="hidden items-center gap-8 text-sm lg:flex">
                 <a href="{{ route('home') }}#four" class="nav-link">En direct</a>
                 <a href="{{ route('catalog.products.index') }}" @class(['nav-link', 'nav-link--active' => request()->routeIs('catalog.*')])>La carte</a>
-                <a href="{{ url('/custom-cake') }}" class="nav-link">Gâteau sur mesure</a>
+                <a href="{{ route('cake-request.requests.create') }}" @class(['nav-link', 'nav-link--active' => request()->routeIs('cake-request.*')])>Gâteau sur mesure</a>
                 <a href="{{ route('content.pages.about') }}" @class(['nav-link', 'nav-link--active' => request()->routeIs('content.pages.about')])>Notre histoire</a>
                 <a href="{{ route('content.pages.contact') }}" @class(['nav-link', 'nav-link--active' => request()->routeIs('content.pages.contact')])>Contact</a>
             </nav>
@@ -69,7 +69,7 @@
             <ul class="flex flex-col gap-1 font-serif text-3xl text-roast">
                 <li><a href="{{ route('home') }}#four" @click="open = false" class="block py-2">En direct</a></li>
                 <li><a href="{{ route('catalog.products.index') }}" class="block py-2">La carte</a></li>
-                <li><a href="{{ url('/custom-cake') }}" class="block py-2">Gâteau sur mesure</a></li>
+                <li><a href="{{ route('cake-request.requests.create') }}" class="block py-2">Gâteau sur mesure</a></li>
                 <li><a href="{{ route('content.pages.about') }}" class="block py-2">Notre histoire</a></li>
                 <li><a href="{{ route('content.pages.contact') }}" class="block py-2">Contact</a></li>
             </ul>
