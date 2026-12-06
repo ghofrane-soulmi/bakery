@@ -22,4 +22,15 @@
             <p class="mt-1 line-clamp-2 text-sm text-roast-soft">{{ $product->short_description }}</p>
         @endif
     </a>
+
+    {{-- Quick add: outside the link (no button inside <a>), shown only while there is stock. --}}
+    <div class="pointer-events-none absolute inset-x-0 top-0 aspect-[4/5]" x-data="availability(@js($product->hashid), {{ (int) $product->available_quantity }})">
+        <button type="button" x-show="quantity > 0" @if ($product->available_quantity === 0) x-cloak @endif
+                x-transition.opacity
+                @click="$dispatch('cart-add', { product: @js($product->hashid), quantity: 1 })"
+                class="pointer-events-auto absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-cream/90 text-roast shadow-sm backdrop-blur transition duration-300 hover:scale-110 hover:bg-caramel hover:text-cream focus-visible:outline-2 focus-visible:outline-caramel"
+                aria-label="Ajouter {{ $product->name }} au panier">
+            <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+        </button>
+    </div>
 </article>

@@ -56,6 +56,24 @@
                     <p class="mt-6 text-lg text-roast-soft">{{ $product->short_description }}</p>
                 @endif
 
+                {{-- Add to cart: quantity capped by the live stock (the server re-checks). --}}
+                <div class="mt-8 flex flex-wrap items-center gap-4"
+                     x-data="{ qty: 1, get quantity() { return this.$store.stock[@js($product->hashid)] ?? {{ (int) $product->available_quantity }} } }"
+                     x-effect="qty = Math.max(1, Math.min(qty, quantity || 1))">
+                    <div class="inline-flex items-center rounded-full border border-roast/15" x-show="quantity > 0">
+                        <button type="button" @click="qty = Math.max(1, qty - 1)" class="grid size-11 place-items-center rounded-full hover:bg-roast/5" aria-label="Moins">−</button>
+                        <span class="w-8 text-center tabular-nums" x-text="qty" aria-live="polite">1</span>
+                        <button type="button" @click="qty = Math.min(quantity, qty + 1)" :disabled="qty >= quantity" class="grid size-11 place-items-center rounded-full hover:bg-roast/5 disabled:opacity-30" aria-label="Plus">+</button>
+                    </div>
+                    <button type="button" class="btn-primary" x-show="quantity > 0" @if ($product->available_quantity === 0) x-cloak @endif
+                            @click="$dispatch('cart-add', { product: @js($product->hashid), quantity: qty })">
+                        Ajouter au panier
+                    </button>
+                    <p x-show="quantity === 0" @if ($product->available_quantity > 0) x-cloak @endif class="text-roast-soft">
+                        Épuisé pour le moment — la prochaine fournée arrive.
+                    </p>
+                </div>
+
                 <div class="mt-8">
                     <livewire:catalog.product-availability :product="$product" />
                 </div>

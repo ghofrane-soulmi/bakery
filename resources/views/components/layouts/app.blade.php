@@ -55,6 +55,7 @@
 
             <div class="flex items-center gap-3">
                 <livewire:oven.live-badge />
+                <livewire:order.cart-button />
                 <button type="button" class="rounded-full p-2 lg:hidden" @click="open = !open"
                         :aria-expanded="open" aria-controls="mobile-menu" aria-label="Menu">
                     <svg x-show="!open" class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" d="M4 8h16M4 16h16"/></svg>
@@ -105,6 +106,21 @@
             <p class="mx-auto max-w-7xl px-4 py-6 text-xs text-cream/50 md:px-8">© {{ date('Y') }} Atelier Dorée · Projet portfolio — Laravel, Livewire, Reverb</p>
         </div>
     </footer>
+
+    {{-- Toasts (cart feedback…): any `toast` event with { message, type, action } --}}
+    <div x-data="{ toasts: [] }"
+         @toast.window="const t = { id: Date.now(), ...$event.detail }; toasts.push(t); setTimeout(() => toasts = toasts.filter(x => x.id !== t.id), 4500)"
+         class="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-center gap-2 sm:inset-x-auto sm:right-6 sm:items-end"
+         role="status" aria-live="polite">
+        <template x-for="toast in toasts" :key="toast.id">
+            <div x-transition.opacity.duration.300ms
+                 class="pointer-events-auto flex max-w-sm items-center gap-4 rounded-2xl px-5 py-3 text-sm shadow-lg"
+                 :class="toast.type === 'error' ? 'bg-ember text-cream' : 'bg-roast text-cream'">
+                <span x-text="toast.message"></span>
+                <a x-show="toast.action" :href="toast.action" class="shrink-0 font-medium text-caramel underline-offset-4 hover:underline">Voir le panier</a>
+            </div>
+        </template>
+    </div>
 
     @livewireScripts
 </body>
