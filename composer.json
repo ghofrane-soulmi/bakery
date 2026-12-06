@@ -56,6 +56,7 @@
     "autoload-dev": {
         "psr-4": {
             "Tests\\": "tests/",
+            "Modules\\CakeRequest\\Tests\\": "Modules/CakeRequest/tests/",
             "Modules\\Catalog\\Tests\\": "Modules/Catalog/tests/",
             "Modules\\Content\\Tests\\": "Modules/Content/tests/",
             "Modules\\Order\\Tests\\": "Modules/Order/tests/",
