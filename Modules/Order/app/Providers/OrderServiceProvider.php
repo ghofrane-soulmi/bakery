@@ -2,7 +2,10 @@
 
 namespace Modules\Order\Providers;
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Modules\Order\Events\OrderPlaced;
+use Modules\Order\Listeners\NotifyTeamOfNewOrder;
 use Livewire\Livewire;
 use Modules\Order\Livewire\Cart;
 use Modules\Order\Livewire\CartButton;
@@ -24,6 +27,8 @@ class OrderServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Gate::policy(Order::class, OrderPolicy::class);
+
+        Event::listen(OrderPlaced::class, NotifyTeamOfNewOrder::class);
 
         Livewire::component('order.cart-button', CartButton::class);
         Livewire::component('order.cart', Cart::class);

@@ -42,6 +42,9 @@ class AdminPanelProvider extends PanelProvider
             ->font('Inter')
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->sidebarCollapsibleOnDesktop()
+            // New orders and cake requests land in the bell (polled every 15 s).
+            ->databaseNotifications()
+            ->databaseNotificationsPolling('15s')
             ->navigationGroups([
                 NavigationGroup::make('Production'),
                 NavigationGroup::make('Ventes'),
