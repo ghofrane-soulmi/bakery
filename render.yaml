@@ -1,0 +1,106 @@
+# Render Blueprint: the whole app (site, queue, Reverb, scheduler) in one free web service.
+# The database is an external MySQL (Aiven or TiDB Cloud free plan): fill the DB_* values in the dashboard.
+# See docs/DEPLOY.md.
+services:
+  - type: web
+    name: atelier-doree
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /up
+    envVars:
+      - key: CONTAINER_ROLE
+        value: all
+      - key: PORT
+        value: "10000"
+      # Render terminates HTTPS: Caddy serves plain HTTP on $PORT.
+      - key: SERVER_NAME
+        value: ":10000"
+      - key: TRUSTED_PROXIES
+        value: "*"
+      - key: REVERB_UPSTREAM
+        value: 127.0.0.1:8080
+      # Small instance (512 MB): few PHP threads.
+      - key: FRANKENPHP_CONFIG
+        value: num_threads 4
+
+      - key: APP_NAME
+        value: Atelier Dorée
+      - key: APP_KEY
+        sync: false # paste the output of: php artisan key:generate --show
+      - key: APP_URL
+        sync: false # e.g. https://atelier-doree.onrender.com
+      - key: APP_TIMEZONE
+        value: Europe/Paris
+      - key: APP_LOCALE
+        value: fr
+      - key: APP_FALLBACK_LOCALE
+        value: fr
+      - key: LOG_LEVEL
+        value: warning
+
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Provider CA certificate (Aiven) as text; for TiDB use MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt instead.
+      - key: DB_SSL_CA_PEM
+        sync: false
+
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: FILESYSTEM_DISK
+        value: public
+      - key: HASHIDS_SALT
+        generateValue: true
+
+      - key: SEED_DEMO
+        value: "true"
+      - key: SEED_USER_PASSWORD
+        sync: false
+
+      - key: BROADCAST_CONNECTION
+        value: reverb
+      - key: REVERB_APP_ID
+        value: atelier-doree
+      # Public by design (it is in the browser's JS); the secret below stays server-side.
+      - key: REVERB_APP_KEY
+        value: atelier-doree-public
+      - key: REVERB_APP_SECRET
+        generateValue: true
+      - key: REVERB_HOST
+        value: 127.0.0.1
+      - key: REVERB_PORT
+        value: "8080"
+      - key: REVERB_SCHEME
+        value: http
+      # Browser side, baked into the JS at build time (Render passes env vars as build args).
+      - key: VITE_REVERB_APP_KEY
+        value: atelier-doree-public
+      - key: VITE_REVERB_HOST
+        sync: false # e.g. atelier-doree.onrender.com
+      - key: VITE_REVERB_PORT
+        value: "443"
+      - key: VITE_REVERB_SCHEME
+        value: https
+
+      - key: MAIL_MAILER
+        value: log
+      - key: MAIL_FROM_ADDRESS
+        value: bonjour@atelier-doree.test
+      - key: MAIL_FROM_NAME
+        value: Atelier Dorée

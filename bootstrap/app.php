@@ -20,6 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // The back-office (same domain) can call /api with its session cookie.
         $middleware->statefulApi();
+
+        // Behind a hosting proxy that terminates HTTPS (Render): TRUSTED_PROXIES=* so URLs and signatures use https.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : explode(',', $proxies));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Every /api error goes through the ApiResponse envelope.

@@ -1,92 +1,81 @@
-# Deploying Atelier Dorée (free: Oracle Cloud + DuckDNS + Docker)
+# Deploying Atelier Dorée
 
-The whole stack runs from `docker-compose.yml`:
+Two ways, same Docker image:
 
-| Container   | Role                                                        |
-|-------------|-------------------------------------------------------------|
-| `web`       | FrankenPHP (Caddy + PHP): site, back-office, automatic HTTPS |
-| `queue`     | e-mails and back-office notifications                        |
-| `reverb`    | WebSocket server (live oven, live orders), proxied on `/app` |
-| `scheduler` | nightly stock reset (`oven:reset-stock`, 00:01)              |
-| `migrate`   | runs migrations on each deploy, then exits                   |
-| `mysql`     | MySQL 8.4, data kept in a Docker volume                      |
+- **A. Free, no card: Render + Aiven MySQL.** The whole app runs in one container (`CONTAINER_ROLE=all`).
+- **B. Any Linux server (VPS): Docker Compose.** One container per role, automatic HTTPS with Caddy.
 
-Uploaded files (`storage/`), the database and the HTTPS certificates live in named volumes, so they survive rebuilds.
+The app is more than a website: besides PHP it needs a **queue worker** (e-mails, back-office notifications), **Reverb** (WebSocket for the live oven and live orders), the **scheduler** (stock reset at 00:01) and **MySQL**. The image starts each of them according to its role:
 
-## 1. Server (Oracle Cloud "Always Free")
+| Role        | What runs                                                         |
+|-------------|-------------------------------------------------------------------|
+| `web`       | FrankenPHP (Caddy + PHP): site, back-office, `/app` → Reverb proxy |
+| `queue`     | `queue:work`                                                       |
+| `reverb`    | `reverb:start`                                                     |
+| `scheduler` | `schedule:work`                                                    |
+| `migrate`   | migrations (+ demo seed on an empty database), then exits          |
+| `all`       | migrate, then web + queue + reverb + scheduler in one container    |
 
-1. Create an account at <https://www.oracle.com/cloud/free/> (a card is asked for identity checks; Always Free resources are not billed).
-2. **Compute → Instances → Create instance**
-   - Image: **Ubuntu 24.04**
-   - Shape: **Ampere `VM.Standard.A1.Flex`**, e.g. 2 OCPU / 12 GB (Always Free eligible)
-   - Download the generated SSH private key.
-   - If you get "out of capacity", try another availability domain or retry later.
-3. **Open ports 80 and 443**: instance → Subnet → Security List → *Add Ingress Rules*:
-   source `0.0.0.0/0`, TCP, destination ports `80,443`.
-4. Note the instance's **public IP**.
+---
 
-## 2. Free domain (DuckDNS)
+## A. Render (free) + Aiven MySQL (free)
 
-1. Sign in at <https://www.duckdns.org> (GitHub login works).
-2. Create a subdomain, e.g. `atelier-doree` → `atelier-doree.duckdns.org`.
-3. Put the server's public IP in the *current ip* field and click *update ip*.
+### 1. Database: Aiven
 
-## 3. Install Docker on the server
+1. Sign up at <https://console.aiven.io> (no card needed for the free plan).
+2. **Create service → MySQL → Free plan**, region close to Frankfurt (e.g. `google-europe-west3` or any EU one).
+3. When it is running, open the service's **Overview**. You need:
+   host, port, user (`avnadmin`), password, database (`defaultdb`), and the **CA certificate** (*Show* → copy the whole text, from `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`).
+
+### 2. App: Render
+
+1. Sign up at <https://render.com> with GitHub, and allow access to the `bakery` repository.
+2. **New → Blueprint** → choose the repository. Render reads `render.yaml` and asks for the values marked `sync: false`:
+
+   | Variable | Value |
+   |---|---|
+   | `APP_KEY` | output of `php artisan key:generate --show` (run it in the project folder) |
+   | `APP_URL` | `https://atelier-doree.onrender.com` (Render shows the final address; if the name is taken it adds a suffix) |
+   | `VITE_REVERB_HOST` | the same host without `https://`, e.g. `atelier-doree.onrender.com` |
+   | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | from Aiven |
+   | `DB_SSL_CA_PEM` | the CA certificate text from Aiven |
+   | `SEED_USER_PASSWORD` | password of the 3 demo back-office accounts |
+
+3. **Apply**. The first build takes a few minutes. The first start creates the tables and the demo content.
+4. Open the site. Back-office: `/admin`, accounts `admin@atelier-doree.test`, `boulanger@atelier-doree.test`, `vendeur@atelier-doree.test`, password = `SEED_USER_PASSWORD`.
+
+If the final address differs from what you typed in `APP_URL` / `VITE_REVERB_HOST`, fix both, then **Manual Deploy → Clear build cache & deploy** (the WebSocket address is built into the JavaScript).
+
+### Updating
+
+Every push to `main` redeploys automatically.
+
+### Free plan limits
+
+- The service sleeps after 15 minutes without visits; the next visit wakes it up in about a minute. To keep it awake, create a free job on <https://cron-job.org> that calls `https://<your-app>.onrender.com/up` every 10 minutes.
+- The disk is not persistent: uploaded cake photos disappear on each redeploy (orders and requests stay in MySQL).
+- 512 MB RAM: the image runs 4 PHP threads (`FRANKENPHP_CONFIG=num_threads 4`) and uses about 300 MB.
+
+Using TiDB Cloud instead of Aiven: same `DB_*` values (port `4000`), leave `DB_SSL_CA_PEM` empty and add `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt`.
+
+---
+
+## B. Linux server (VPS) with Docker Compose
 
 ```bash
-ssh -i <your-key> ubuntu@<server-ip>
-
-# Oracle's Ubuntu image blocks ports with iptables, on top of the security list:
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
-sudo iptables -I INPUT 6 -m state --state NEW -p udp --dport 443 -j ACCEPT
-sudo netfilter-persistent save
-
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker ubuntu
-exit   # log in again so the docker group applies
-```
-
-## 4. First deploy
-
-```bash
+curl -fsSL https://get.docker.com | sudo sh        # once
 git clone https://github.com/ghofrane-soulmi/bakery.git atelier-doree
 cd atelier-doree
-cp .env.production.example .env
-nano .env
-```
-
-In `.env`, replace every `change-me`:
-
-- `APP_KEY`: run `echo "base64:$(openssl rand -base64 32)"` and paste the result
-- `DB_PASSWORD`, `DB_ROOT_PASSWORD`, `HASHIDS_SALT`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`: one `openssl rand -hex 24` each
-- `SEED_USER_PASSWORD`: the password of the demo back-office accounts
-- your domain in `APP_URL`, `SERVER_NAME`, `VITE_REVERB_HOST`, `MAIL_FROM_ADDRESS`
-
-Then:
-
-```bash
-docker compose up -d --build
-docker compose logs -f web      # Ctrl+C to leave; first build takes a few minutes
-```
-
-Open `https://<your-subdomain>.duckdns.org`. The back-office is at `/admin`:
-`admin@atelier-doree.test`, `boulanger@atelier-doree.test`, `vendeur@atelier-doree.test`, password = `SEED_USER_PASSWORD`.
-
-## 5. Updating
-
-```bash
-cd atelier-doree
-git pull
+cp .env.production.example .env && nano .env      # replace every change-me, put your domain
 docker compose up -d --build
 ```
 
-`migrate` runs the new migrations before the other containers restart.
-
-## Useful commands
+Ports 80 and 443 must be open; Caddy gets the HTTPS certificate for `SERVER_NAME` by itself.
+Storage, database and certificates live in named volumes and survive rebuilds.
+Update with `git pull && docker compose up -d --build`.
 
 ```bash
-docker compose ps                              # status of every container
+docker compose ps                              # status
 docker compose logs -f queue                   # logs of one role
 docker compose exec web php artisan tinker     # artisan in the running app
 docker compose exec mysql sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" atelier_doree' > backup.sql
@@ -94,7 +83,7 @@ docker compose exec mysql sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" atel
 
 ## Real e-mails
 
-By default e-mails go to the logs (`MAIL_MAILER=log`). To send them, create a free SMTP account (e.g. Brevo, 300 e-mails/day), then set `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` and run `docker compose up -d`.
+By default e-mails go to the logs (`MAIL_MAILER=log`). To send them, use a free SMTP account (e.g. Brevo, 300 e-mails/day): `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`.
 
 ## Running the production stack locally
 

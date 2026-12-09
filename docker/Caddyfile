@@ -1,5 +1,7 @@
 {
-	frankenphp
+	frankenphp {
+		{$FRANKENPHP_CONFIG}
+	}
 	{$CADDY_GLOBAL_OPTIONS}
 }
 

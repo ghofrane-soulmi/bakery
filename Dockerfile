@@ -56,4 +56,4 @@ ENV APP_ENV=production \
 
 EXPOSE 80 443 443/udp
 ENTRYPOINT ["docker/entrypoint.sh"]
-CMD ["web"]
+CMD []
