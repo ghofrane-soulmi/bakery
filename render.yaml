@@ -1,5 +1,6 @@
 # Render Blueprint: the whole app (site, queue, Reverb, scheduler) in one free web service.
-# The database is an external MySQL (Aiven or TiDB Cloud free plan): fill the DB_* values in the dashboard.
+# The database is an external PostgreSQL (Aiven free plan): fill the DB_* values in the dashboard.
+# MySQL works too: DB_CONNECTION=mysql, DB_SSLMODE unused, and its CA certificate in DB_SSL_CA_PEM.
 # See docs/DEPLOY.md.
 services:
   - type: web
@@ -40,7 +41,9 @@ services:
         value: warning
 
       - key: DB_CONNECTION
-        value: mysql
+        value: pgsql
+      - key: DB_SSLMODE
+        value: require
       - key: DB_HOST
         sync: false
       - key: DB_PORT
@@ -50,9 +53,6 @@ services:
       - key: DB_USERNAME
         sync: false
       - key: DB_PASSWORD
-        sync: false
-      # Provider CA certificate (Aiven) as text; for TiDB use MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt instead.
-      - key: DB_SSL_CA_PEM
         sync: false
 
       - key: SESSION_DRIVER

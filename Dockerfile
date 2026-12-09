@@ -36,7 +36,7 @@ RUN npm run build
 # --- Runtime: FrankenPHP (Caddy + PHP, automatic HTTPS) ---------------------
 FROM dunglas/frankenphp:1-php8.4 AS app
 
-RUN install-php-extensions pdo_mysql intl zip gd bcmath gmp pcntl exif opcache
+RUN install-php-extensions pdo_mysql pdo_pgsql intl zip gd bcmath gmp pcntl exif opcache
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/php.ini $PHP_INI_DIR/conf.d/zz-app.ini

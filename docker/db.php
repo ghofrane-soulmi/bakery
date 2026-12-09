@@ -1,15 +1,25 @@
 <?php
 
 /*
- * Tiny DB probe used by entrypoint.sh, before Laravel is involved.
- *   php docker/db.php wait    → waits until MySQL accepts connections (max ~2 min)
+ * Tiny DB probe used by entrypoint.sh, before Laravel is involved (MySQL or PostgreSQL).
+ *   php docker/db.php wait    → waits until the database accepts connections (max ~2 min)
  *   php docker/db.php fresh   → exit 0 if no migrations ran yet (empty database)
  */
-$dsn = sprintf('mysql:host=%s;port=%s;dbname=%s', getenv('DB_HOST') ?: 'mysql', getenv('DB_PORT') ?: '3306', getenv('DB_DATABASE'));
+$pgsql = getenv('DB_CONNECTION') === 'pgsql';
+$host = getenv('DB_HOST') ?: ($pgsql ? 'postgres' : 'mysql');
+$port = getenv('DB_PORT') ?: ($pgsql ? '5432' : '3306');
+$database = getenv('DB_DATABASE');
 $options = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION];
-if ($ca = getenv('MYSQL_ATTR_SSL_CA')) {
-    $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
+
+if ($pgsql) {
+    $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s;sslmode=%s', $host, $port, $database, getenv('DB_SSLMODE') ?: 'prefer');
+} else {
+    $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s', $host, $port, $database);
+    if ($ca = getenv('MYSQL_ATTR_SSL_CA')) {
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $ca;
+    }
 }
+
 $connect = fn () => new PDO($dsn, getenv('DB_USERNAME'), getenv('DB_PASSWORD') ?: '', $options);
 
 if (($argv[1] ?? '') === 'wait') {
@@ -25,5 +35,5 @@ if (($argv[1] ?? '') === 'wait') {
     exit(1);
 }
 
-$pdo = $connect();
-exit($pdo->query("SHOW TABLES LIKE 'migrations'")->fetchColumn() === false ? 0 : 1);
+$tables = $connect()->query("SELECT count(*) FROM information_schema.tables WHERE table_name = 'migrations' AND table_schema = ".($pgsql ? 'current_schema()' : 'database()'))->fetchColumn();
+exit((int) $tables === 0 ? 0 : 1);
