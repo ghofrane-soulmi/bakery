@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('type');
             $table->morphs('notifiable');
-            $table->text('data');
+            $table->json('data'); // json, not text: Filament filters on data->format (PostgreSQL needs a json column)
             $table->timestamp('read_at')->nullable();
             $table->timestamps();
         });

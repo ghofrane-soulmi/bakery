@@ -39,8 +39,12 @@ class OvenSeeder extends Seeder
                 continue;
             }
 
-            $startedAt = $startedAgo !== null ? now()->subMinutes($startedAgo) : null;
+            // Kept within today: seeded at 00:10, "started 70 minutes ago" must not land on yesterday.
+            $startedAt = $startedAgo !== null ? now()->subMinutes($startedAgo)->max(today()) : null;
             $readyAt = $startedAt?->copy()->addMinutes($product->baking_minutes);
+            if ($readyAt && in_array($status, [BatchStatus::Ready, BatchStatus::SoldOut], true)) {
+                $readyAt = $readyAt->min(now());
+            }
 
             Batch::query()->create([
                 'product_id' => $product->id,

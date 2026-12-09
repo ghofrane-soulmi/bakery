@@ -42,7 +42,8 @@ class BatchFactory extends Factory
         return $this->state(fn (array $attributes) => array_filter([
             'status' => BatchStatus::Ready,
             'started_at' => now()->subMinutes($attributes['baking_minutes'] + 10),
-            'ready_at' => now()->subMinutes(10),
+            // Never before midnight: a batch made "10 minutes ago" at 00:05 must still count as today's.
+            'ready_at' => now()->subMinutes(10)->max(today()),
             'remaining_quantity' => $remaining,
         ], fn ($value) => $value !== null));
     }
