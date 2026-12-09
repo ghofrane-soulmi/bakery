@@ -1,0 +1,19 @@
+{
+	frankenphp
+	{$CADDY_GLOBAL_OPTIONS}
+}
+
+# SERVER_NAME = your domain (HTTPS certificate issued automatically), or http://localhost for a local run.
+{$SERVER_NAME:localhost} {
+	root * /app/public
+	encode zstd br gzip
+
+	# Reverb: Echo opens wss://<domain>/app/<key>, proxied to the reverb container.
+	@reverb path /app /app/*
+	reverse_proxy @reverb {$REVERB_UPSTREAM:reverb:8080}
+
+	@build path /build/*
+	header @build Cache-Control "public, max-age=31536000, immutable"
+
+	php_server
+}
