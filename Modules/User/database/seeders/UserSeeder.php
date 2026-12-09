@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 use Modules\User\Enums\UserRole;
 use Modules\User\Models\User;
 
-/** One demo account per role. Password for all: "password". */
+/** One demo account per role. Password for all: SEED_USER_PASSWORD, "password" locally. */
 class UserSeeder extends Seeder
 {
     public function run(): void
@@ -17,10 +17,16 @@ class UserSeeder extends Seeder
             ['name' => 'Inès Vendeuse', 'email' => 'vendeur@atelier-doree.test', 'role' => UserRole::Staff],
         ];
 
+        $password = env('SEED_USER_PASSWORD') ?: 'password';
+
+        if ($password === 'password' && app()->isProduction()) {
+            throw new \RuntimeException('Set SEED_USER_PASSWORD before seeding in production.');
+        }
+
         foreach ($accounts as $account) {
             User::query()->updateOrCreate(
                 ['email' => $account['email']],
-                [...$account, 'password' => 'password', 'email_verified_at' => now()],
+                [...$account, 'password' => $password, 'email_verified_at' => now()],
             );
         }
     }
