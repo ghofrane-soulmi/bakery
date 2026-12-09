@@ -49,6 +49,7 @@ case "$role" in
         if [ "$role" = "all" ]; then
             # The host may have slept through midnight: start from today's batches.
             BROADCAST_CONNECTION=null php artisan oven:reset-stock
+            BROADCAST_CONNECTION=null php artisan oven:demo-tick
             keep_running php artisan reverb:start --host=127.0.0.1 --port=8080 &
             keep_running php artisan queue:work --sleep=3 --tries=3 --max-time=3600 &
             keep_running php artisan schedule:work &

@@ -4,6 +4,7 @@ namespace Modules\Oven\Providers;
 
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
+use Modules\Oven\Console\DemoTickCommand;
 use Modules\Oven\Console\ResetStockCommand;
 use Modules\Oven\Livewire\LiveBadge;
 use Modules\Oven\Livewire\LiveOven;
@@ -29,7 +30,7 @@ class OvenServiceProvider extends ModuleServiceProvider
         Livewire::component('oven.live-badge', LiveBadge::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ResetStockCommand::class]);
+            $this->commands([ResetStockCommand::class, DemoTickCommand::class]);
         }
     }
 }
