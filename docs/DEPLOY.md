@@ -2,7 +2,7 @@
 
 Two ways, same Docker image:
 
-- **A. Free, no card: Render + Aiven MySQL.** The whole app runs in one container (`CONTAINER_ROLE=all`).
+- **A. Free, no card: Render + Aiven PostgreSQL.** The whole app runs in one container (`CONTAINER_ROLE=all`).
 - **B. Any Linux server (VPS): Docker Compose.** One container per role, automatic HTTPS with Caddy.
 
 The app is more than a website: besides PHP it needs a **queue worker** (e-mails, back-office notifications), **Reverb** (WebSocket for the live oven and live orders), the **scheduler** (stock reset at 00:01) and **MySQL**. The image starts each of them according to its role:
@@ -18,14 +18,14 @@ The app is more than a website: besides PHP it needs a **queue worker** (e-mails
 
 ---
 
-## A. Render (free) + Aiven MySQL (free)
+## A. Render (free) + Aiven PostgreSQL (free)
 
 ### 1. Database: Aiven
 
 1. Sign up at <https://console.aiven.io> (no card needed for the free plan).
-2. **Create service → MySQL → Free plan**, region close to Frankfurt (e.g. `google-europe-west3` or any EU one).
+2. **Create service → PostgreSQL → Free plan**, any EU region (e.g. Amsterdam).
 3. When it is running, open the service's **Overview**. You need:
-   host, port, user (`avnadmin`), password, database (`defaultdb`), and the **CA certificate** (*Show* → copy the whole text, from `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`).
+   host, port, user (`avnadmin`), password, database (`defaultdb`). The connection uses `sslmode=require` (already set in `render.yaml`), no certificate to copy.
 
 ### 2. App: Render
 
@@ -38,7 +38,6 @@ The app is more than a website: besides PHP it needs a **queue worker** (e-mails
    | `APP_URL` | `https://atelier-doree.onrender.com` (Render shows the final address; if the name is taken it adds a suffix) |
    | `VITE_REVERB_HOST` | the same host without `https://`, e.g. `atelier-doree.onrender.com` |
    | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | from Aiven |
-   | `DB_SSL_CA_PEM` | the CA certificate text from Aiven |
    | `SEED_USER_PASSWORD` | password of the 3 demo back-office accounts |
 
 3. **Apply**. The first build takes a few minutes. The first start creates the tables and the demo content.
@@ -56,7 +55,7 @@ Every push to `main` redeploys automatically.
 - The disk is not persistent: uploaded cake photos disappear on each redeploy (orders and requests stay in MySQL).
 - 512 MB RAM: the image runs 4 PHP threads (`FRANKENPHP_CONFIG=num_threads 4`) and uses about 300 MB.
 
-Using TiDB Cloud instead of Aiven: same `DB_*` values (port `4000`), leave `DB_SSL_CA_PEM` empty and add `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt`.
+Using a managed MySQL instead: set `DB_CONNECTION=mysql` and put the provider's CA certificate text in `DB_SSL_CA_PEM` (or `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt` for providers signed by a public CA, e.g. TiDB Cloud).
 
 ---
 
