@@ -98,6 +98,18 @@ class Product extends Model implements HasMedia
     {
         $media = $this->getFirstMedia('photos');
 
-        return $media?->getUrl($media->hasGeneratedConversion($conversion) ? $conversion : '');
+        return $media?->getUrl($media->hasGeneratedConversion($conversion) ? $conversion : '')
+            ?? $this->defaultPhotoUrl();
+    }
+
+    /**
+     * Stock photo shipped with the code (public/images/products/<slug>.webp), used when no photo was uploaded.
+     * Survives redeploys on hosts without a persistent disk, unlike back-office uploads.
+     */
+    public function defaultPhotoUrl(): ?string
+    {
+        $path = "images/products/{$this->slug}.webp";
+
+        return is_file(public_path($path)) ? asset($path) : null;
     }
 }

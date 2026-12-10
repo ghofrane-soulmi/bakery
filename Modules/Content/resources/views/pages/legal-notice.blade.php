@@ -15,10 +15,29 @@
             </p>
 
             <h2>Hébergement</h2>
-            <p>Le site est hébergé sur un serveur privé virtuel (VPS) situé dans l’Union européenne.</p>
+            <p>Le site est hébergé par Render (centre de données de Francfort, Union européenne) ; la base de données par Aiven (Amsterdam, Union européenne).</p>
 
             <h2>Propriété intellectuelle</h2>
-            <p>Les textes, visuels et éléments graphiques de ce site sont protégés. Toute reproduction sans autorisation est interdite.</p>
+            <p>Les textes et éléments graphiques de ce site sont protégés. Toute reproduction sans autorisation est interdite. Les photographies de produits sont publiées sous licence libre par leurs auteurs (voir ci-dessous).</p>
+
+            @php($credits = is_file(public_path('images/products/credits.json')) ? json_decode(file_get_contents(public_path('images/products/credits.json')), true) : [])
+            @if ($credits)
+                <h2 id="credits-photos">Crédits photos</h2>
+                <p>Photographies issues de Wikimedia Commons, recadrées et compressées pour le site.</p>
+                <ul>
+                    @foreach ($credits as $credit)
+                        <li>
+                            {{ $credit['product'] }} :
+                            <a href="{{ $credit['page'] }}" rel="noopener">{{ $credit['artist'] }}</a>,
+                            @if ($credit['licenseUrl'])
+                                <a href="{{ $credit['licenseUrl'] }}" rel="noopener license">{{ $credit['license'] }}</a>
+                            @else
+                                {{ $credit['license'] }}
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
 
             <h2 id="confidentialite">Données personnelles</h2>
             <p>

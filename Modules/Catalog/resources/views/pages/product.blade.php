@@ -28,9 +28,13 @@
                              @if ($i) x-cloak loading="lazy" @endif
                              class="absolute inset-0 h-full w-full object-cover">
                     @empty
-                        <div class="product-placeholder flex h-full w-full items-end p-10" aria-hidden="true">
-                            <span class="font-serif text-[10rem] leading-none text-caramel-dark/30">{{ mb_substr($product->name, 0, 1) }}</span>
-                        </div>
+                        @if ($default = $product->defaultPhotoUrl())
+                            <img src="{{ $default }}" alt="{{ $product->name }}" class="absolute inset-0 h-full w-full object-cover">
+                        @else
+                            <div class="product-placeholder flex h-full w-full items-end p-10" aria-hidden="true">
+                                <span class="font-serif text-[10rem] leading-none text-caramel-dark/30">{{ mb_substr($product->name, 0, 1) }}</span>
+                            </div>
+                        @endif
                     @endforelse
                 </div>
                 @if ($photos->count() > 1)
