@@ -38,6 +38,11 @@ FROM dunglas/frankenphp:1-php8.4 AS app
 
 RUN install-php-extensions pdo_mysql pdo_pgsql intl zip gd bcmath gmp pcntl exif opcache
 
+# The base image gives frankenphp a file capability (cap_net_bind_service) so a non-root user can bind
+# ports 80/443. Hosts that drop that capability (Render) then refuse to exec the binary at all
+# ("Operation not permitted", exit 126). We run as root, so the capability is never needed: remove it.
+RUN setcap -r /usr/local/bin/frankenphp
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/php.ini $PHP_INI_DIR/conf.d/zz-app.ini
 
